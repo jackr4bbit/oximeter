@@ -1,0 +1,11 @@
+{% macro widget(service) %}
+    <div class="history-widget">
+        {% for day in service.getDailyHistory() %}
+            <div class="{{ day | first }} hint--top hint--rounded" aria-label="{{ day | first | capitalize}} @ {% if day[1].hour == 0 and day[1].minute == 0 and day[1].second == 0 -%}
+                {{ day[1].strftime("%m/%d/%Y") }}
+            {%- else -%}
+                {{ day[1].strftime("%m/%d/%Y %-I:%M %p") }}
+            {%-  endif %}"></div>
+        {% endfor %}
+    </div>
+{%- endmacro %}

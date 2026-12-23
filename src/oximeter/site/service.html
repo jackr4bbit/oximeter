@@ -1,0 +1,16 @@
+{% extends "internal/base.html" %}
+{% import "internal/service.html" as widget %}
+
+{% block title %}{{ service.name }}{% endblock %}
+
+{% block content %}
+{{ widget.widget(service) }}
+<h4>History</h4>
+<div class="history-list">
+    {% for day in service.getDailyHistory() | reverse %}
+        {% for incident in day | last | reverse %}
+            <div><div class="status-bubble {{ incident.status }}">{{ incident.status | capitalize }}</div> @ {{ incident.time.strftime("%m/%d/%Y %-I:%M %p") }}</div>
+        {%  endfor %}
+    {% endfor %}
+</div>
+{% endblock %}

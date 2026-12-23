@@ -1,0 +1,8 @@
+<header>
+    {% if config.logo -%}
+    <img src="{{ config.logo }}" alt="{{ config.name }} logo">
+    {%- endif %}
+    <a href="/">{{ config.name }}</a>
+
+    <div id="powered-by">Powered by <a href="https://github.com/jackr4bbit/oximeter">Oximeter</a></div>
+</header>

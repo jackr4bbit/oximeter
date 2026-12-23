@@ -1,0 +1,13 @@
+{% import "internal/uptime-history.html" as history %}
+
+{% macro widget(service) %}
+    <div class="service">
+        <div class="meta">
+            {%  set currentStatus = service.getDailyHistory() | last | first %}
+            <div class="status-bubble {{ currentStatus }}">{{ currentStatus | capitalize }}</div>
+            <a class="name" href="/service/{{ service.name }}">{{ service.name }}</a>
+            <a class="url" href="{{ service.url }}">{{ service.url }}</a>
+        </div>
+        {{ history.widget(service) }}
+    </div>
+{%- endmacro %}

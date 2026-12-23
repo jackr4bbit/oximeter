@@ -1,0 +1,8 @@
+{% extends "internal/base.html" %}
+{% import "internal/service.html" as widget %}
+
+{% block content %}
+    {% for service in config.services %}
+        {{ widget.widget(service) }}
+    {% endfor %}
+{% endblock %}

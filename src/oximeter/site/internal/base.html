@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        {% set title %}{% block title %}{% endblock %}{% endset %}
+        <title>{{ config.name }} Status{% if title | trim %} | {{ title | trim }}{% endif %}</title>
+        <link rel="stylesheet" href="/style.css">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hint.css@3.0.0/hint.min.css">
+    </head>
+    <body>
+        {% include "internal/header.html" %}
+
+        <div id="main">
+            {% block content %}
+            {% endblock %}
+        </div>
+    </body>
+</html>
