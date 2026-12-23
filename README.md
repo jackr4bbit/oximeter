@@ -5,10 +5,13 @@
 
 ![PyPI Version](https://img.shields.io/pypi/v/oximeter?style=for-the-badge)
 
+## Why
+
+While not all status pages are paid, open-source ones typically require self-hosting, which is problematic if you only have one server or if all your domains go through one reverse proxy. With Oximeter, [you don't have to host it yourself](#dns) if you don't want to!
 
 ## Usage
 
-You can self-host Oximeter or you can use mine!
+You can self-host Oximeter or you can use my server!
 
 ### DNS
 
