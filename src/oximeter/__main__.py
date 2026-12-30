@@ -1,19 +1,15 @@
 import argparse
 from pathlib import Path
 import yaml
-import dns.resolver
 import mimetypes
-import dns.exception
-from collections import deque
 import uvicorn
-import time
-import requests
 from fastapi import FastAPI, Request
 from fastapi.responses import Response, PlainTextResponse, HTMLResponse
 from fastapi.templating import Jinja2Templates
 from importlib.resources import as_file, files
 from jinja2 import Environment, PackageLoader, TemplateNotFound
 from .config import Config, getConfig
+from . import utils
 
 def serve(config: Config | None, host: str = "0.0.0.0", port: int = 8080, maxNewSSLPerHour: int = 15):
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -23,7 +19,7 @@ def serve(config: Config | None, host: str = "0.0.0.0", port: int = 8080, maxNew
 
     @app.get("/service/{serviceName}")
     def servicePage(serviceName: str, request: Request):
-        curentConfig = config or getConfig(request)
+        curentConfig = config or getConfig(request, maxNewSSLPerHour)
 
         if service := next((service for service in config.services if serviceName == service.name), None):
             service.updateHistory()
@@ -33,49 +29,16 @@ def serve(config: Config | None, host: str = "0.0.0.0", port: int = 8080, maxNew
             return jinja.TemplateResponse(request=request, name="404.html", context={"config": curentConfig}, status_code=404)
 
     if not config:
-        ip = requests.get("https://ifconfig.me").text
-        approvedDomains: set[str] = set()
-        newApprovalTimes: deque[float] = deque()
-
         @app.get("/checkCNAME")
         def checkCNAME(domain: str):
-            domain = domain.lower().rstrip(".")
-            ogDomain = domain
-            try:
-                for i in range(5):
-                    try:
-                        domain = dns.resolver.resolve(domain, "CNAME", raise_on_no_answer=False, lifetime=2)[0].target.to_text().rstrip(".")
-                    except IndexError:
-                        if i == 0:
-                            return PlainTextResponse(content="No CNAME", status_code=403)
-                        break
-                else:
-                    return PlainTextResponse(content="Over 5 CNAME hops", status_code=403)
-
-                if ip in [record.address for recordType in ['A', 'AAAA'] for record in dns.resolver.resolve(domain, recordType, raise_on_no_answer=False, lifetime=2)]:
-                    if ogDomain in approvedDomains:
-                        return PlainTextResponse(content="Routes to this IP", status_code=200)
-
-                    now = time.time()
-                    while newApprovalTimes and now - newApprovalTimes[0] > 3600:
-                        newApprovalTimes.popleft()
-
-                    if len(newApprovalTimes) >= maxNewSSLPerHour:
-                        return PlainTextResponse(content="Rate limit exceeded for new domains", status_code=429)
-
-                    newApprovalTimes.append(now)
-                    approvedDomains.add(ogDomain)
-                    return PlainTextResponse(content="Routes to this IP", status_code=200)
-            except dns.exception.DNSException:
-                pass
-
-            return PlainTextResponse(content="Doesn't route to this IP", status_code=403)
+            reason, statusCode = utils.checkCNAME(domain)
+            return PlainTextResponse(content=reason, status_code=statusCode)
 
     @app.get("/{path:path}")
     def catchAll(request: Request, path: str):
         path = path.lstrip("/") or "index.html"
 
-        currentConfig = config or getConfig(request)
+        currentConfig = config or getConfig(request, maxNewSSLPerHour)
         context = {"config": currentConfig}
 
         for service in currentConfig.services:

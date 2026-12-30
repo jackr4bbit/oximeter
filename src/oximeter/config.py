@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 from collections import defaultdict
 import socket
 from durability import DataStore
-from .utils import getHost, getParentDomain
+from .utils import getHost, getParentDomain, checkCNAME
 
 history = DataStore()
 
@@ -104,7 +104,7 @@ class Config(BaseModel):
     logo: str | None = None
     services: list[Service]
 
-def getConfig(request: Request) -> Config:
+def getConfig(request: Request, maxNewSSLPerHour: int = 15) -> Config:
     domain = getHost(request)
     if parentDomain := getParentDomain(domain):
         configDomain = parentDomain
@@ -122,8 +122,12 @@ def getConfig(request: Request) -> Config:
 
     url = f"https://{configDomain}/oximeter.yaml"
 
+    reason, statusCode = checkCNAME(configDomain, maxNewSSLPerHour=maxNewSSLPerHour)
+    if statusCode != 200: raise HTTPException(status_code=statusCode, detail=reason)
+
     try:
-        response = requests.get(url)
+        response = requests.get(url, allow_redirects=False)
+        response.raise_for_status()
     except requests.exceptions.RequestException as e:
         raise HTTPException(status_code=422, detail=f"Fetching {url} failed with: {str(e)}.")
 
