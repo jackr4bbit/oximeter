@@ -19,7 +19,8 @@ dependencies = [
     "pydantic~=2.14",
     "requests~=2.34",
     "durability~=1.1",
-    "icmplib~=3.0"
+    "icmplib~=3.0",
+    "tldextract~=5.4"
 ]
 
 [tool.setuptools]

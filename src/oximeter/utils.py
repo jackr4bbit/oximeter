@@ -1,4 +1,5 @@
 from fastapi import Request
+import tldextract
 
 def getHost(request: Request) -> str:
     firstHost = (
@@ -13,5 +14,13 @@ def getHost(request: Request) -> str:
         return firstHost.split(":")[0]
 
 def getParentDomain(domain: str) -> str | None:
-    parts = domain.split(".", 1)
-    return parts[1] if len(parts) > 1 and "." in parts[1] else None
+    domain = tldextract.extract(domain)
+
+    if not domain.subdomain:
+        return None
+
+    subdomains = domain.subdomain.split(".", 1)
+    if len(subdomains) > 1:
+        return f"{subdomains[1]}.{domain.registered_domain}"
+
+    return domain.registered_domain
