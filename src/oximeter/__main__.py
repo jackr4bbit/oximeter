@@ -21,7 +21,7 @@ def serve(config: Config | None, host: str = "0.0.0.0", port: int = 8080, maxNew
     def servicePage(serviceName: str, request: Request):
         curentConfig = config or getConfig(request, maxNewSSLPerHour)
 
-        if service := next((service for service in config.services if serviceName == service.name), None):
+        if service := next((service for service in curentConfig.services if serviceName == service.name), None):
             service.updateHistory()
             service.clean()
             return jinja.TemplateResponse(request=request, name="service.html", context={"service": service, "config": curentConfig})
