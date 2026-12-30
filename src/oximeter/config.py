@@ -122,7 +122,7 @@ def getConfig(request: Request, maxNewSSLPerHour: int = 15) -> Config:
 
     url = f"https://{configDomain}/oximeter.yaml"
 
-    reason, statusCode = checkCNAME(configDomain, maxNewSSLPerHour=maxNewSSLPerHour)
+    reason, statusCode = checkCNAME(domain, maxNewSSLPerHour=maxNewSSLPerHour)
     if statusCode != 200: raise HTTPException(status_code=statusCode, detail=reason)
 
     try:
