@@ -5,7 +5,6 @@ import requests
 import yaml
 from enum import StrEnum
 from datetime import datetime, timedelta
-from collections import defaultdict
 import socket
 from durability import DataStore
 from .utils import getHost, getParentDomain, checkCNAME
