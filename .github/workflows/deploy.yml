@@ -15,6 +15,14 @@ jobs:
       url: https://oximeter.jackhuey.com
 
     steps:
+      - name: Tailscale Tunnel
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+          ping: ${{ secrets.SERVER_HOST }}
+
       - name: Update and Restart Oximeter
         uses: appleboy/ssh-action@v1.2.0
         with:
